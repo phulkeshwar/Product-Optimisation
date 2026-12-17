@@ -23,10 +23,11 @@ export async function connectDB({ forceMemory = false } = {}) {
   if (!shouldForceMemory) {
     try {
       await mongoose.connect(env.mongoUri, {
-        serverSelectionTimeoutMS: 2500,
+        dbName: 'optifactory',
+        serverSelectionTimeoutMS: 5000,
       });
-      activeDbMode = 'mongodb';
-      console.log(`[DB] Connected to MongoDB at ${env.mongoUri}`);
+      activeDbMode = 'mongodb-atlas-or-external';
+      console.log('[DB] Connected to external MongoDB (db: optifactory)');
       return mongoose.connection;
     } catch (err) {
       if (env.useInMemoryMongo !== 'auto') {
