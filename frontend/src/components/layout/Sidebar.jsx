@@ -33,27 +33,27 @@ export function Sidebar({ open, onClose }) {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-navy-900 text-slate-200 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-white text-slate-700 border-r border-slate-200 flex flex-col transition-transform duration-200 lg:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="px-5 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-5 py-5 border-b border-slate-200 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-royal-600 flex items-center justify-center text-white shadow-sm">
               <Factory className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-sm font-bold text-white tracking-tight leading-none">
+              <h1 className="text-sm font-bold text-navy-900 tracking-tight leading-none">
                 OptiFactory AI
               </h1>
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1">
                 Intelligent Production
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="lg:hidden p-1 text-slate-400 hover:text-white"
+            className="lg:hidden p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
@@ -67,21 +67,29 @@ export function Sidebar({ open, onClose }) {
               end={to === '/'}
               onClick={onClose}
               className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
                   isActive
-                    ? 'bg-royal-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-blue-50 text-royal-700 font-semibold border border-blue-200/80'
+                    : 'text-slate-600 font-medium hover:bg-slate-100 hover:text-slate-900'
                 }`
               }
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? 'text-royal-600' : 'text-slate-400'
+                    }`}
+                  />
+                  <span>{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="px-4 py-3.5 border-t border-slate-800 text-[11px] text-slate-400">
-          <p className="font-medium text-slate-300">OptiFactory Enterprise</p>
+        <div className="px-4 py-3.5 border-t border-slate-200 text-[11px] text-slate-500 bg-slate-50/60">
+          <p className="font-semibold text-slate-700">OptiFactory Enterprise</p>
           <p className="mt-0.5 italic">Optimized Performance.</p>
         </div>
       </aside>
