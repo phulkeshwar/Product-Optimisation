@@ -118,6 +118,7 @@ test('Dashboard, Reports, CSV export, and Notifications compute from DB', async 
   assert.equal(dash.body.kpis.totalMachines, 7);
   assert.ok(dash.body.charts.machineUtilizationComparison.length === 7);
   assert.equal(dash.body.charts.plannedVsActualTime.length, 4);
+  assert.equal(dash.body.workcenterStatusMatrix.length, 7);
 
   const reports = await request(app)
     .get('/api/reports')

@@ -5,14 +5,21 @@ import { PredictionResult } from '../models/PredictionResult.js';
 import { OptimizationRun } from '../models/OptimizationRun.js';
 
 export async function getDashboardData() {
-  const [orders, machines, latestOptSchedule, latestBaseSchedule, latestPredictionCount] =
-    await Promise.all([
-      ProductionOrder.find().sort({ orderCreationDate: 1 }).lean(),
-      Machine.find().sort({ machineId: 1 }).lean(),
-      ProductionSchedule.findOne({ mode: 'AI_Optimized' }).sort({ createdAt: -1 }).lean(),
-      ProductionSchedule.findOne({ mode: 'Baseline' }).sort({ createdAt: -1 }).lean(),
-      PredictionResult.countDocuments(),
-    ]);
+  const [
+    orders,
+    machines,
+    latestOptSchedule,
+    latestBaseSchedule,
+    latestOptRun,
+    latestPredictionCount,
+  ] = await Promise.all([
+    ProductionOrder.find().sort({ orderCreationDate: 1 }).lean(),
+    Machine.find().sort({ machineId: 1 }).lean(),
+    ProductionSchedule.findOne({ mode: 'AI_Optimized' }).sort({ createdAt: -1 }).lean(),
+    ProductionSchedule.findOne({ mode: 'Baseline' }).sort({ createdAt: -1 }).lean(),
+    OptimizationRun.findOne({ runType: 'Optimization' }).sort({ createdAt: -1 }).lean(),
+    PredictionResult.countDocuments(),
+  ]);
 
   const now = Date.now();
   const totalOrders = orders.length;
@@ -154,14 +161,77 @@ export async function getDashboardData() {
     count: atRiskOrders.filter((x) => x.severity === sev).length,
   }));
 
+  const totalUnitsVolume = orders.reduce((sum, o) => sum + (o.quantity || 0), 0);
+  const completedWithActual = orders.filter(
+    (o) => o.status === 'Completed' && o.actualProcessingTime != null
+  );
+  const avgVarianceHours =
+    completedWithActual.length > 0
+      ? Number(
+          (
+            completedWithActual.reduce(
+              (acc, o) => acc + (o.actualProcessingTime - o.estimatedProcessingTime),
+              0
+            ) / completedWithActual.length
+          ).toFixed(2)
+        )
+      : 0;
+
+  const machineStatusCounts = {
+    Running: machines.filter((m) => m.status === 'Running').length,
+    Available: machines.filter((m) => m.status === 'Available').length,
+    Maintenance: machines.filter((m) => m.status === 'Maintenance').length,
+    Offline: machines.filter((m) => m.status === 'Offline').length,
+  };
+
+  // Workcenter / machine cell live matrix linking active/next orders to each machine
+  const workcenterStatusMatrix = machines.map((m) => {
+    const activeOrder =
+      orders.find(
+        (o) => o.assignedMachineId === m.machineId && o.status === 'In Progress'
+      ) ||
+      orders.find(
+        (o) =>
+          o.assignedMachineId === m.machineId &&
+          ['Scheduled', 'Delayed'].includes(o.status)
+      ) ||
+      null;
+
+    const scheduledJob = (latestOptSchedule?.scheduledJobs || []).find(
+      (j) => j.machineId === m.machineId
+    );
+
+    return {
+      machineId: m.machineId,
+      name: m.name,
+      type: m.type,
+      status: m.status,
+      utilization: Number((m.utilization || 0).toFixed(1)),
+      conditionScore: m.maintenanceInfo?.conditionScore ?? 90,
+      processingSpeed: m.processingSpeed,
+      energyConsumptionPerHour: m.energyConsumptionPerHour,
+      operatingCostPerHour: m.operatingCostPerHour,
+      currentOrderId: activeOrder?.orderId || scheduledJob?.orderId || null,
+      currentProductName:
+        activeOrder?.productName || scheduledJob?.productName || null,
+    };
+  });
+
   return {
     kpis: {
       totalOrders,
+      totalUnitsVolume,
       activeJobs,
       completedJobs,
       delayedJobs,
+      onTimeRatePct:
+        totalOrders > 0
+          ? Number((((totalOrders - delayedJobs) / totalOrders) * 100).toFixed(1))
+          : 100,
+      avgVarianceHours,
       totalMachines,
       availableMachines,
+      machineStatusCounts,
       avgMachineUtilization,
       predictedEfficiency,
       predictionsLogged: latestPredictionCount,
@@ -173,6 +243,7 @@ export async function getDashboardData() {
       plannedVsActualTime,
       delayedOrdersSeverity: severityCounts,
     },
+    workcenterStatusMatrix,
     atRiskOrders,
     latestOptimizationSummary: latestOptSchedule
       ? {
@@ -180,7 +251,9 @@ export async function getDashboardData() {
           createdAt: latestOptSchedule.createdAt,
           metrics: latestOptSchedule.metrics,
           baselineMetrics: latestBaseSchedule?.metrics || null,
+          comparison: latestOptRun?.comparison || null,
           solverStatus: latestOptSchedule.solverStatus,
+          solveTimeSeconds: latestOptSchedule.solveTimeSeconds,
         }
       : null,
   };
@@ -244,7 +317,10 @@ export async function getReportsData({ startDate, endDate } = {}) {
 
   // 2. Machine Utilization Report
   const breakdownMap = new Map(
-    (latestOptSchedule?.metrics?.machineBreakdown || []).map((b) => [b.machineId, b])
+    (latestOptSchedule?.metrics?.machineBreakdown || []).map((b) => [
+      b.machine_id || b.machineId,
+      b,
+    ])
   );
   const machineUtilizationReport = machines.map((m) => {
     const schedInfo = breakdownMap.get(m.machineId);
