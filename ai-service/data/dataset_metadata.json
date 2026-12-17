@@ -1,0 +1,23 @@
+{
+  "is_synthetic": true,
+  "dataset_label": "Synthetic Demonstration Manufacturing Dataset",
+  "disclaimer": "This dataset is synthetically generated for prototype modeling and demonstration. Replace with real MES/ERP historical job telemetry before production deployment.",
+  "generated_at": "2026-12-17T05:39:48.092484+00:00",
+  "row_count": 2500,
+  "features": [
+    "machine_type",
+    "product_type",
+    "quantity",
+    "processing_speed",
+    "job_complexity",
+    "historical_processing_time",
+    "machine_utilization",
+    "maintenance_condition"
+  ],
+  "target": "actual_processing_time",
+  "summary_stats": {
+    "mean_actual_hours": 13.18,
+    "min_actual_hours": 0.9,
+    "max_actual_hours": 62.92
+  }
+}

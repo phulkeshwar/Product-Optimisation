@@ -1,0 +1,23 @@
+{
+  "selected_model": "XGBoostRegressor",
+  "is_synthetic_training_data": true,
+  "training_disclaimer": "Model trained on synthetic demonstration data (2,500 samples). Predictions reflect learned synthetic manufacturing patterns and require calibration with real factory records for production accuracy.",
+  "dataset_rows": 2500,
+  "train_rows": 2000,
+  "test_rows": 500,
+  "candidate_metrics": {
+    "XGBoostRegressor": {
+      "mae_hours": 0.895,
+      "rmse_hours": 1.3973,
+      "r2_score": 0.9763
+    },
+    "RandomForestRegressor": {
+      "mae_hours": 0.9156,
+      "rmse_hours": 1.4171,
+      "r2_score": 0.9756
+    }
+  },
+  "residual_std_hours": 1.3972,
+  "relative_error_std": 0.09,
+  "trained_at": "2026-12-17T05:42:20.590573+00:00"
+}
