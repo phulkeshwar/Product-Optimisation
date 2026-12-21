@@ -31,4 +31,4 @@ services:
       - key: CORS_ORIGIN
         value: "*"
       - key: AI_SERVICE_URL
-        value: https://optifactory-ai-service.onrender.com
+        value: https://optifactory-ai-service-yvqf.onrender.com
