@@ -2,7 +2,7 @@
   "is_synthetic": true,
   "dataset_label": "Synthetic Demonstration Manufacturing Dataset",
   "disclaimer": "This dataset is synthetically generated for prototype modeling and demonstration. Replace with real MES/ERP historical job telemetry before production deployment.",
-  "generated_at": "2026-12-17T05:39:48.092484+00:00",
+  "generated_at": "2026-12-21T04:15:13.696773+00:00",
   "row_count": 2500,
   "features": [
     "machine_type",
